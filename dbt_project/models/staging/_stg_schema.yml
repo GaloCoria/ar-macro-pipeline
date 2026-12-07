@@ -1,0 +1,48 @@
+version: 2
+
+models:
+  - name: stg_bcra_series
+    description: "Cleaned and deduplicated BCRA v4.0 monetary series."
+    columns:
+      - name: date_day
+        tests: [not_null]
+      - name: variable_id
+        tests: [not_null]
+      - name: variable_name
+        tests: [not_null]
+      - name: value
+        tests: [not_null]
+
+  - name: stg_fx_quotes
+    description: "Cleaned and deduplicated daily USD quotes across Argentine FX markets."
+    columns:
+      - name: date_day
+        tests: [not_null]
+      - name: fx_type
+        tests: [not_null]
+      - name: sell_rate
+        tests: [not_null]
+
+  - name: stg_inflation_monthly
+    description: "Cleaned monthly inflation (%) normalized to the first day of each month."
+    columns:
+      - name: month_start
+        tests: [not_null, unique]
+      - name: inflation_mom_pct
+        tests: [not_null]
+
+  - name: stg_indec_ipc
+    description: "Official INDEC IPC Nivel General Nacional index (base Dec 2016 = 100)."
+    columns:
+      - name: month_start
+        tests: [not_null, unique]
+      - name: ipc_index
+        tests: [not_null]
+
+  - name: stg_country_risk
+    description: "Cleaned daily EMBI+ Argentina country risk in basis points."
+    columns:
+      - name: date_day
+        tests: [not_null, unique]
+      - name: country_risk_bps
+        tests: [not_null]

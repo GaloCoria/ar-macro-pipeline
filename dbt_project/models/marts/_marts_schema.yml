@@ -1,0 +1,60 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: "Calendar dimension spanning all dates present in the warehouse."
+    columns:
+      - name: date_day
+        tests: [not_null, unique]
+
+  - name: dim_fx_type
+    description: "Dimension table classifying Argentine USD exchange rate markets."
+    columns:
+      - name: fx_type
+        tests: [not_null, unique]
+      - name: market_category
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["Regulated", "Financial", "Parallel / Informal", "Other"]
+
+  - name: fct_fx_daily
+    description: "Daily FX fact table with official gap (brecha cambiaria), daily % variation, and 30-day rolling average."
+    columns:
+      - name: fx_daily_key
+        tests: [not_null, unique]
+      - name: date_day
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
+      - name: fx_type
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_fx_type')
+                field: fx_type
+      - name: sell_rate
+        tests: [not_null]
+
+  - name: fct_macro_daily
+    description: "Daily macroeconomic fact table combining BCRA monetary variables, FX markets, FX gaps, and EMBI+ country risk."
+    columns:
+      - name: date_day
+        tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
+
+  - name: mart_macro_monthly
+    description: "Monthly analytical mart integrating INDEC IPC, MoM/YoY inflation, official devaluation, FX gaps, real BADLAR rate, reserves, and country risk."
+    columns:
+      - name: month_start
+        tests: [not_null, unique]

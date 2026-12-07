@@ -1,0 +1,17 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: "Bronze layer tables loaded idempotently from raw Parquet files."
+    tables:
+      - name: bcra_series
+        description: "Raw monetary & FX series from BCRA API v4.0."
+      - name: fx_quotes
+        description: "Raw daily USD exchange rates across Argentine FX markets (ArgentinaDatos)."
+      - name: inflation_monthly
+        description: "Raw monthly inflation (%) series (ArgentinaDatos)."
+      - name: indec_ipc
+        description: "Raw official INDEC IPC Nivel General Nacional index (datos.gob.ar)."
+      - name: country_risk
+        description: "Raw daily EMBI+ country risk in basis points (ArgentinaDatos)."

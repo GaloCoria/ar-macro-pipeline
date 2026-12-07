@@ -1,0 +1,29 @@
+services:
+  pipeline:
+    build: .
+    container_name: ar-macro-pipeline
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./data:/app/data
+    command: ["python", "-m", "src.pipeline", "--step", "all"]
+
+  dashboard:
+    build: .
+    container_name: ar-macro-dashboard
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./data:/app/data
+    ports:
+      - "8501:8501"
+    command:
+      [
+        "streamlit",
+        "run",
+        "dashboard/app.py",
+        "--server.address=0.0.0.0",
+        "--server.port=8501",
+      ]
