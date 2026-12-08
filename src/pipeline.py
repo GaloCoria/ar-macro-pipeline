@@ -32,11 +32,16 @@ def run_extract_and_load(start_date: str | None = None) -> dict[str, int]:
     parquet_files: dict[str, Path] = {}
 
     with APIClient() as client:
+        inflation_df = extract_inflation_monthly(client, start_date=start_date)
         datasets = {
             "bcra_series": extract_bcra_series(client, start_date=start_date),
             "fx_quotes": extract_fx_quotes(client, start_date=start_date),
-            "inflation_monthly": extract_inflation_monthly(client, start_date=start_date),
-            "indec_ipc": extract_indec_ipc(client, start_date=start_date),
+            "inflation_monthly": inflation_df,
+            "indec_ipc": extract_indec_ipc(
+                client,
+                start_date=start_date,
+                inflation_fallback_df=inflation_df,
+            ),
             "country_risk": extract_country_risk(client, start_date=start_date),
         }
 

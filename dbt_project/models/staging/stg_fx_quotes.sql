@@ -1,4 +1,4 @@
-dañlwith source as (
+with source as (
     select * from {{ source('raw', 'fx_quotes') }}
 ),
 

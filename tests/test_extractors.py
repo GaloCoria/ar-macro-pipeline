@@ -105,3 +105,25 @@ def test_extract_indec_ipc() -> None:
 
     assert len(df) == 2
     assert list(df["ipc_index"]) == [12514.15, 12785.93]
+
+
+@respx.mock
+def test_extract_indec_ipc_falls_back_on_server_error() -> None:
+    respx.get(settings.datos_gob_base_url).mock(return_value=httpx.Response(521))
+    respx.get(f"{settings.argentinadatos_base_url}/finanzas/indices/inflacion").mock(
+        return_value=httpx.Response(
+            200,
+            json=[
+                {"fecha": "2026-08-31", "valor": 10.0},
+                {"fecha": "2026-09-30", "valor": 5.0},
+            ],
+        )
+    )
+
+    with APIClient() as client:
+        df = extract_indec_ipc(client, start_date="2026-01-01")
+
+    assert len(df) == 2
+    assert list(df["fecha"]) == ["2026-08-01", "2026-09-01"]
+    assert list(df["ipc_index"]) == [110.0, 115.5]
+    assert (df["source"] == "argentinadatos_inflacion_fallback").all()
